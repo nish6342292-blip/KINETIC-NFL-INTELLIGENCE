@@ -40,3 +40,16 @@ def test_model_rejects_target_as_predictor_and_missing_time():
         evaluate_regression(data, "separation", "week", ["separation"])
     with pytest.raises(ValueError):
         temporal_holdout(data, "unknown_time")
+
+
+def test_datetime_holdout_and_categorical_predictor():
+    data = make_dataset()
+    data["event_date"] = pd.to_datetime("2024-01-01") + pd.to_timedelta(data["week"] * 7, unit="D")
+    data["position_group"] = np.where(data["speed"] > 6, "fast", "standard")
+    split = temporal_holdout(data, "event_date", .25)
+    assert split.train.event_date.max() < split.test.event_date.min()
+    result = evaluate_regression(
+        data, target_col="separation", time_col="event_date",
+        feature_cols=["speed", "position_group"],
+    )
+    assert result["holdout_rows"] > 0
