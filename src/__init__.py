@@ -1,0 +1,1 @@
+"""KINET!C analytics package."""
