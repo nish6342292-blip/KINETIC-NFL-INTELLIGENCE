@@ -28,7 +28,7 @@ The companion research project investigates whether Combine route-transition bra
 ```powershell
 git clone https://github.com/nish6342292-blip/KINETIC-NFL-INTELLIGENCE.git
 cd KINETIC-NFL-INTELLIGENCE
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -57,6 +57,14 @@ tests/
 .github/workflows/tests.yml
 requirements.txt
 ```
+
+## Reproducible CLI analysis
+
+```powershell
+python scripts/run_analysis.py --input .\\data\\research.csv --target separation --time week --features median_peak_speed,median_p90_braking
+```
+
+The command writes metrics, future-holdout predictions, permutation importance and run metadata under `artifacts/analysis`.
 
 ## Data and responsible use
 
