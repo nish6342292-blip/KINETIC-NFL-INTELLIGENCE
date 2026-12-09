@@ -102,7 +102,7 @@ def evaluate_regression(
     if target_col == time_col:
         raise ValueError("Target and time columns must be different.")
     split = temporal_holdout(frame, time_col, test_fraction)
-    chosen = feature_cols or [c for c in frame.columns if c not in {target_col, time_col}]
+    chosen = feature_cols if feature_cols is not None else [c for c in frame.columns if c not in {target_col, time_col}]
     chosen = [c for c in chosen if c in frame.columns and c not in {target_col, time_col}]
     if not chosen:
         raise ValueError("Select at least one predictor column.")
