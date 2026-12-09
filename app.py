@@ -82,9 +82,12 @@ elif page == "3D Field Arena":
       <div style="position:absolute;z-index:2;top:14px;left:16px;color:#b8cce2;font:12px Inter,Arial;letter-spacing:2px">KINET!C / SYNTHETIC FIELD SIMULATION</div>
       <div id="status" style="position:absolute;z-index:2;bottom:12px;left:16px;color:#7fe8e1;font:12px Inter,Arial">Loading 3D arena…</div>
     </div>
+    <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+    </script>
     <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const rows = __DATA__;
     const root = document.getElementById('kinetic3d');
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x07111e);
