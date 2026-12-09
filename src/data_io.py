@@ -72,3 +72,18 @@ def load_tracking_file(path: str | Path) -> pd.DataFrame:
     if suffix in {".parquet", ".pq"}:
         return pd.read_parquet(source)
     raise ValueError("Supported formats are CSV and Parquet.")
+
+
+
+def profile_dataset(frame: pd.DataFrame) -> DataQualityReport:
+    """Profile any tabular research dataset without imposing tracking columns."""
+    labels = sorted(frame["source"].dropna().astype(str).unique().tolist()) if "source" in frame else []
+    return DataQualityReport(
+        rows=int(len(frame)),
+        columns=int(len(frame.columns)),
+        missing_cells=int(frame.isna().sum().sum()),
+        duplicate_rows=int(frame.duplicated().sum()),
+        missing_required_columns=[],
+        invalid_coordinate_rows=0,
+        source_labels=labels,
+    )
