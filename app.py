@@ -177,7 +177,7 @@ elif page == "Model Studio":
                     time_options = [c for c in columns if c != target_col]
                     time_col = st.selectbox("Chronological split column", time_options)
                 candidates = [c for c in columns if c not in {target_col, time_col}]
-                defaults = [c for c in candidates if pd.api.types.is_numeric_dtype(uploaded_frame[c])]
+                defaults = [c for c in candidates if pd.api.types.is_numeric_dtype(uploaded_frame[c]) and not any(token in c.lower() for token in ("id", "player", "game", "play"))]
                 feature_cols = st.multiselect("Predictor features (target and time are always excluded)", candidates, default=defaults)
                 fraction = st.slider("Future holdout fraction", 0.10, 0.40, 0.20, 0.05)
                 if st.button("RUN TEMPORAL MODEL EVALUATION", type="primary", use_container_width=True):
