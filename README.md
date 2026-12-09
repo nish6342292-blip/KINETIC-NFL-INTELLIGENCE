@@ -4,7 +4,7 @@
 
 KINET!C is an experimental NFL player-intelligence platform combining tracking-data engineering, biomechanics, machine learning research and interactive 3D visualization.
 
-> **Current status:** Foundation release. The dashboard uses clearly labeled synthetic demonstration data. Real NFL tracking data has not yet been connected in this repository.
+> **Current status:** Research prototype with a synthetic 3D demo plus an upload-driven, temporal model evaluation studio. No real NFL data is bundled; researchers must supply data they are licensed to use.
 
 ## What is included now
 
@@ -15,6 +15,9 @@ KINET!C is an experimental NFL player-intelligence platform combining tracking-d
 - Plotly motion-analysis charts.
 - Initial automated tests and GitHub Actions workflow.
 - CSV export of the synthetic tracking and feature data.
+- CSV upload with tracking schema normalization and a data-quality report.
+- Model Studio comparing a median baseline, Random Forest and Gradient Boosting on a future-only temporal holdout.
+- Holdout MAE, RMSE, R², bootstrap MAE intervals, permutation importance and residual exports.
 
 ## Research foundation
 
@@ -26,9 +29,11 @@ The companion research project investigates whether Combine route-transition bra
 git clone https://github.com/nish6342292-blip/KINETIC-NFL-INTELLIGENCE.git
 cd KINETIC-NFL-INTELLIGENCE
 py -3.11 -m venv .venv
-..venvScriptsActivate.ps1
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python -m pytest -q
 python -m streamlit run app.py
 ```
 
@@ -45,6 +50,8 @@ src/
   __init__.py
   demo_data.py
   features.py
+  data_io.py
+  modeling.py
 tests/
   test_features.py
 .github/workflows/tests.yml
@@ -60,12 +67,12 @@ requirements.txt
 
 ## Roadmap
 
-1. Harden data ingestion and schema validation.
-2. Add reproducible biomechanics and quality-control reports.
-3. Add temporal model evaluation and uncertainty analysis.
-4. Expand the 3D arena with playback, player selection and tactical overlays.
-5. Add API/database services and deployment configuration.
-6. Run the complete test suite and document verified results.
+1. Connect a documented, licensed NFL tracking and outcome dataset.
+2. Reproduce the research notebook end-to-end inside this repository.
+3. Add grouped player-level bootstrap and nested temporal validation.
+4. Expand the 3D arena with synchronized frame playback and tactical overlays.
+5. Add API/database services and one-click deployment.
+6. Add a model card, data card and experiment registry.
 
 ## Disclaimer
 
