@@ -160,10 +160,10 @@ elif page == "Model Studio":
     st.markdown('<div class="kicker">RESEARCH-GRADE EVALUATION</div><h1>MODEL STUDIO</h1>', unsafe_allow_html=True)
     st.markdown("Upload an observed dataset with a numeric outcome and a chronological column. KINET!C compares a median baseline, Random Forest and Gradient Boosting on a future-only holdout.")
     st.warning("Do not upload synthetic demo rows for scientific claims. Results are only as valid as the provenance, labels and sampling design of your uploaded data.")
-    uploaded = st.file_uploader("Upload your research dataset (CSV)", type=["csv"], key="model_upload")
+    uploaded = st.file_uploader("Upload your research dataset (CSV or Parquet)", type=["csv", "parquet"], key="model_upload")
     if uploaded is not None:
         try:
-            uploaded_frame = pd.read_csv(uploaded)
+            uploaded_frame = pd.read_parquet(uploaded) if uploaded.name.lower().endswith((".parquet", ".pq")) else pd.read_csv(uploaded)
             quality = profile_dataset(uploaded_frame)
             st.caption(f"Loaded {quality.rows:,} rows · {quality.columns} columns · {quality.missing_cells:,} missing cells")
             with st.expander("Data-quality report", expanded=True):
