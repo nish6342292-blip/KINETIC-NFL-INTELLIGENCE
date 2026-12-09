@@ -9,6 +9,8 @@ import streamlit.components.v1 as components
 
 from src.demo_data import generate_demo_tracking
 from src.features import build_features, summarize_players
+from src.data_io import validate_tracking
+from src.modeling import evaluate_regression
 
 st.set_page_config(
     page_title="KINET!C | NFL Intelligence Arena",
@@ -46,7 +48,7 @@ raw, features, summary = load_demo(6, 80, 17)
 with st.sidebar:
     st.markdown("## 🏈 KINET!C")
     st.caption("NFL INTELLIGENCE ARENA · FOUNDATION")
-    page = st.radio("COMMAND NAVIGATION", ["Command Center", "3D Field Arena", "Biomechanics Lab", "Data Explorer", "About & Data"])
+    page = st.radio("COMMAND NAVIGATION", ["Command Center", "3D Field Arena", "Biomechanics Lab", "Model Studio", "Data Explorer", "About & Data"])
     st.divider()
     st.markdown("**DEMO CONTROLS**")
     selected_player = st.selectbox("Select player", summary["player_id"].tolist())
@@ -152,6 +154,73 @@ elif page == "Data Explorer":
     st.download_button("Download synthetic tracking CSV", raw.to_csv(index=False), "kinetic_synthetic_tracking.csv", "text/csv")
     st.download_button("Download engineered features CSV", features.to_csv(index=False), "kinetic_synthetic_features.csv", "text/csv")
     st.dataframe(features, use_container_width=True, hide_index=True)
+
+
+elif page == "Model Studio":
+    st.markdown('<div class="kicker">RESEARCH-GRADE EVALUATION</div><h1>MODEL STUDIO</h1>', unsafe_allow_html=True)
+    st.markdown("Upload an observed dataset with a numeric outcome and a chronological column. KINET!C compares a median baseline, Random Forest and Gradient Boosting on a future-only holdout.")
+    st.warning("Do not upload synthetic demo rows for scientific claims. Results are only as valid as the provenance, labels and sampling design of your uploaded data.")
+    uploaded = st.file_uploader("Upload your research dataset (CSV)", type=["csv"], key="model_upload")
+    if uploaded is not None:
+        try:
+            uploaded_frame = pd.read_csv(uploaded)
+            uploaded_frame, quality = validate_tracking(uploaded_frame)
+            st.caption(f"Loaded {quality.rows:,} rows · {quality.columns} columns · {quality.missing_cells:,} missing cells")
+            with st.expander("Data-quality report", expanded=True):
+                st.json(quality.to_dict())
+            columns = uploaded_frame.columns.tolist()
+            if len(columns) >= 3:
+                c1, c2 = st.columns(2)
+                with c1:
+                    target_col = st.selectbox("Numeric outcome / target", columns, index=len(columns)-1)
+                with c2:
+                    time_options = [c for c in columns if c != target_col]
+                    time_col = st.selectbox("Chronological split column", time_options)
+                candidates = [c for c in columns if c not in {target_col, time_col}]
+                defaults = [c for c in candidates if pd.api.types.is_numeric_dtype(uploaded_frame[c])]
+                feature_cols = st.multiselect("Predictor features (target and time are always excluded)", candidates, default=defaults)
+                fraction = st.slider("Future holdout fraction", 0.10, 0.40, 0.20, 0.05)
+                if st.button("RUN TEMPORAL MODEL EVALUATION", type="primary", use_container_width=True):
+                    try:
+                        result = evaluate_regression(
+                            uploaded_frame, target_col=target_col, time_col=time_col,
+                            feature_cols=feature_cols, test_fraction=fraction,
+                        )
+                        st.session_state["kinetic_model_result"] = result
+                        st.session_state["kinetic_model_signature"] = f"{uploaded.name}:{target_col}:{time_col}"
+                        st.success("Temporal evaluation completed. Metrics below use future holdout rows only.")
+                    except Exception as exc:
+                        st.error(f"Evaluation could not run: {exc}")
+            else:
+                st.error("The uploaded dataset needs at least three columns.")
+            result = st.session_state.get("kinetic_model_result")
+            if result is not None and st.session_state.get("kinetic_model_signature", "").startswith(uploaded.name + ":"):
+                st.divider()
+                st.subheader("Future holdout scorecard")
+                st.caption(f"Training rows: {result['train_rows']:,} · Future holdout rows: {result['holdout_rows']:,} · First holdout time: {result['cutoff']}")
+                st.dataframe(result["metrics"].round(4), use_container_width=True, hide_index=True)
+                left, right = st.columns(2)
+                with left:
+                    importance_fig = px.bar(result["importance"], x="importance_mean", y="feature", orientation="h",
+                                            error_x="importance_std", template="plotly_dark",
+                                            title="Permutation importance · future holdout")
+                    importance_fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+                    st.plotly_chart(importance_fig, use_container_width=True)
+                with right:
+                    pred = result["predictions"].reset_index(drop=True)
+                    pred_fig = px.scatter(pred, x="actual", y="predicted_gradient_boosting", color="residual",
+                                          color_continuous_scale="RdBu", template="plotly_dark",
+                                          title="Actual vs predicted · Gradient Boosting")
+                    pred_fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+                    st.plotly_chart(pred_fig, use_container_width=True)
+                st.subheader("Holdout predictions and residuals")
+                st.dataframe(result["predictions"].round(4), use_container_width=True)
+                st.download_button("Download holdout predictions", result["predictions"].to_csv().encode("utf-8"),
+                                   "kinetic_holdout_predictions.csv", "text/csv")
+                st.download_button("Download model metrics", result["metrics"].to_csv(index=False).encode("utf-8"),
+                                   "kinetic_model_metrics.csv", "text/csv")
+        except Exception as exc:
+            st.error(f"Could not read this CSV: {exc}")
 
 else:
     st.markdown('<div class="kicker">PROJECT NOTES</div><h1>ABOUT KINET!C</h1>', unsafe_allow_html=True)
