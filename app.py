@@ -9,7 +9,7 @@ import streamlit.components.v1 as components
 
 from src.demo_data import generate_demo_tracking
 from src.features import build_features, summarize_players
-from src.data_io import validate_tracking
+from src.data_io import validate_tracking, profile_dataset
 from src.modeling import evaluate_regression
 
 st.set_page_config(
@@ -164,7 +164,7 @@ elif page == "Model Studio":
     if uploaded is not None:
         try:
             uploaded_frame = pd.read_csv(uploaded)
-            uploaded_frame, quality = validate_tracking(uploaded_frame)
+            quality = profile_dataset(uploaded_frame)
             st.caption(f"Loaded {quality.rows:,} rows · {quality.columns} columns · {quality.missing_cells:,} missing cells")
             with st.expander("Data-quality report", expanded=True):
                 st.json(quality.to_dict())
