@@ -63,7 +63,7 @@ def _build_pipeline(x: pd.DataFrame, estimator: Any) -> Pipeline:
     if categorical:
         transformers.append(("categorical", Pipeline([
             ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("onehot", OneHotEncoder(handle_unknown="ignore")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
         ]), categorical))
     if not transformers:
         raise ValueError("No usable feature columns remain.")
