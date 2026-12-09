@@ -38,6 +38,13 @@ def temporal_holdout(
     if not 0.05 <= test_fraction <= 0.5:
         raise ValueError("test_fraction must be between 0.05 and 0.5")
     data = frame.dropna(subset=[time_col]).copy()
+    numeric_time = pd.to_numeric(data[time_col], errors="coerce")
+    if numeric_time.notna().mean() >= 0.9:
+        data[time_col] = numeric_time
+    else:
+        datetime_time = pd.to_datetime(data[time_col], errors="coerce", utc=True)
+        if datetime_time.notna().mean() >= 0.9:
+            data[time_col] = datetime_time
     unique_times = pd.Index(data[time_col].drop_duplicates()).sort_values()
     if len(unique_times) < 3:
         raise ValueError("At least three distinct time values are required.")
