@@ -2,14 +2,19 @@
 
 **THINK IN MOTION. DISCOVER THE MECHANICS. EVALUATE THE EVIDENCE.**
 
-KINET!C is an experimental NFL player-intelligence platform combining tracking-data engineering, biomechanics, machine learning research and interactive 3D visualization.
+KINET!C is an experimental NFL player-intelligence platform combining tracking-data engineering, biomechanics, machine learning research and interactive **live 3D visualization**.
 
-> **Current status:** Research prototype with a synthetic 3D demo plus an upload-driven, temporal model evaluation studio. No real NFL data is bundled; researchers must supply data they are licensed to use.
+> **Current status:** Research prototype with a synthetic **live 3D dashboard** (playback, scrubbing, camera presets, frame-synced stats) plus an upload-driven temporal model evaluation studio. No real NFL data is bundled; researchers must supply data they are licensed to use.
 
 ## What is included now
 
 - Streamlit command-center dashboard.
-- Interactive 3D field scene using Three.js.
+- **3D Live Dashboard** powered by Three.js:
+  - Play / pause / reset playback
+  - Frame scrubber and variable playback speed
+  - Camera presets (isometric, sideline, end zone, top-down)
+  - Player trails, capsules, labels, and goal posts
+  - Live per-player speed / acceleration / braking stats synced to the current frame
 - Synthetic player tracking generator for safe demos.
 - Reusable tracking feature engineering: speed, acceleration, braking and turning.
 - Plotly motion-analysis charts.
@@ -61,7 +66,7 @@ requirements.txt
 ## Reproducible CLI analysis
 
 ```powershell
-python scripts/run_analysis.py --input .\\data\\research.csv --target separation --time week --features median_peak_speed,median_p90_braking
+python scripts/run_analysis.py --input .\data\research.csv --target separation --time week --features median_peak_speed,median_p90_braking
 ```
 
 The command writes metrics, future-holdout predictions, permutation importance and run metadata under `artifacts/analysis`.
@@ -78,7 +83,7 @@ The command writes metrics, future-holdout predictions, permutation importance a
 1. Connect a documented, licensed NFL tracking and outcome dataset.
 2. Reproduce the research notebook end-to-end inside this repository.
 3. Add grouped player-level bootstrap and nested temporal validation.
-4. Expand the 3D arena with synchronized frame playback and tactical overlays.
+4. Expand the 3D arena with tactical overlays and play diagrams.
 5. Add API/database services and one-click deployment.
 6. Add a model card, data card and experiment registry.
 
